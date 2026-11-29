@@ -22,6 +22,10 @@ def main():
     # Fail loudly on a partial copy instead of shipping a truncated file.
     if os.path.getsize(dest) != os.path.getsize(source):
         raise IOError("entry.png copy incomplete: size mismatch")
+    # copyfile inherits the process umask, so under a restrictive umask the
+    # output can land mode 0600; the grader collects /output as another
+    # user, so make it world-readable before exiting.
+    os.chmod(dest, 0o644)
     return 0
 
 
